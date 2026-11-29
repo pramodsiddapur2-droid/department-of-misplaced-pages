@@ -61,7 +61,14 @@ The basic Python static server does not route missing requests to `404.html`; us
 3. In the repository's **Settings → Pages**, publish the intended branch and root folder (or the folder that contains these site files).
 4. After publishing, open a real nonexistent nested path under the project URL. Confirm the page styling/scripts load, the path is captured, and the server responds with HTTP 404.
 
+Expected project-site URL: <https://pramodsiddapur2-droid.github.io/department-of-misplaced-pages/>.
+
 The project-site base path is inferred from that configured repository slug on `*.github.io`; custom-domain and user/organization sites use `/` as their base path.
+
+## AI disclosure
+
+- ChatGPT assisted with implementation planning, debugging, and project documentation.
+- GitHub Copilot assisted with code completion and implementation suggestions.
 
 ## Technologies used
 
