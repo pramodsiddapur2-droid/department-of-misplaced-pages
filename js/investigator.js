@@ -1,6 +1,37 @@
 "use strict";
 
 const investigationForm = document.querySelector("#investigation-form");
+const caseStamp = document.querySelector(".case-stamp");
+const classifiedMessage = document.querySelector("#classified-message");
+
+function replayStampAnimation() {
+  if (!caseStamp || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return;
+  }
+
+  caseStamp.classList.remove("is-pressing");
+  void caseStamp.offsetWidth;
+  caseStamp.classList.add("is-pressing");
+}
+
+if (caseStamp && classifiedMessage) {
+  let stampActivations = 0;
+
+  caseStamp.addEventListener("click", () => {
+    replayStampAnimation();
+    if (classifiedMessage.classList.contains("is-revealed")) {
+      return;
+    }
+
+    stampActivations += 1;
+    if (stampActivations === 3) {
+      classifiedMessage.textContent = "CASE 000 — THE DEPARTMENT HAS BEEN LOOKING FOR ITSELF.";
+      classifiedMessage.classList.remove("is-concealed");
+      classifiedMessage.classList.add("is-revealed");
+      caseStamp.setAttribute("aria-expanded", "true");
+    }
+  });
+}
 
 if (investigationForm) {
   const destinationInput = investigationForm.querySelector("#destination");
@@ -149,6 +180,7 @@ if (investigationForm) {
     }
 
     destinationInput.removeAttribute("aria-invalid");
+    replayStampAnimation();
     const caseNumber = createCaseNumber();
     const submittedMissingUrl = document.body.dataset.dmpMissingUrl;
     const isCapturedMissingUrl = submittedMissingUrl === parsedDestination.href;

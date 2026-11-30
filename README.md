@@ -1,22 +1,66 @@
 # D.M.P. — Department of Misplaced Pages
 
-## Project concept
+> Every missing page has a story. Every lost link deserves to be found.
 
-D.M.P. is a mysterious, vintage government lost-and-found office for misplaced webpages and broken links. Its editorial-style entry page presents an official missing-page case file, a destination recovery desk, and a small public archive.
+## Project overview
 
-## Features currently implemented
+D.M.P. is a static, interactive lost-and-found office for misplaced webpages and broken links. Visitors can submit a web address for a local investigation, compare its keywords with three fictional archive reports, or arrive through the site's custom missing-page experience.
 
-- Responsive, accessible landing page with a forest-green office palette, cream case-file document, muted brass details, and subtle paper/film grain.
-- Physical case-file details, including a paperclip, layered paper texture, an ink-style red case stamp, and a small "Property of the Internet — Do not discard" mark.
-- Matching visual entry page in `index.html` and `404.html`. The latter is a static page and does not itself configure an HTTP 404 response.
-- When `404.html` is served for a missing route, it displays the requested path, fills the intake form, opens a uniquely numbered local case, and searches the archive automatically. It does not claim that a page was recovered.
-- Missing-page navigation includes Return Home, Go Back (with a home fallback when browser history is unavailable), and an action to investigate another URL.
-- Relative assets use an early base-path bootstrap. GitHub Pages project sites use the repository slug configured by the `dmp-github-pages-repository` meta tag in both entry pages.
-- Local intake form with strict HTTP/HTTPS address validation, client-generated case numbers, URL keyword extraction, and relevance-ranked matching against the existing archives. Results explain matching terms or provide next-step guidance when no files match.
-- Three government-file-style archive cards with keyboard-operable "Open File" controls. Detailed reports include a file number, incident description, status, and investigation notes.
-- Skip link, visible keyboard focus, live form feedback, and reduced-motion support.
+The project is a frontend prototype: investigations run in the visitor's browser. The site does not contact the submitted destination, persist reports, or recover pages.
 
-## Project folder structure
+## Creative direction: Haunted
+
+The visual concept is a quietly haunted government records office: mysterious and atmospheric, but restrained rather than frightening. Forest-green surroundings, cream paper, brass details, serif headlines, typewriter-like metadata, a paperclip, worn document texture, and red ink stamps give the site a vintage editorial character. The design avoids jump scares, cartoon effects, and neon cyberpunk styling.
+
+## Features
+
+### Missing-page investigation
+
+- The destination recovery desk accepts complete `http://` or `https://` URLs. Invalid, empty, unsupported-protocol, or credential-containing addresses are rejected with on-page guidance.
+- On submission, the browser creates a case number and extracts descriptive terms from the URL's host, path, query, and fragment. Common URL words and file extensions are ignored.
+- The extracted terms are compared with the names, descriptions, and keywords attached to the archive files. Matching files are ranked by the number of shared terms, and each result explains the overlap. If there are no useful terms or matches, the desk displays a helpful message.
+- This is a local keyword comparison, not a live search: there is no external lookup, destination request, backend, or automatic page recovery. Case numbers and reports are not saved and are generated in the current page session.
+
+### Automatic missing-URL detection
+
+GitHub Pages serves the root-level `404.html` document for missing site paths. When that document is opened for a missing route, its script reads the requested path, displays it in the Missing Page Report, fills the investigation form, and starts the same local investigation automatically. The configured repository name lets the page resolve CSS and JavaScript from the project-site base path rather than from the nonexistent nested path.
+
+The deployed project site's custom 404 behavior has been tested: a nonexistent nested route returned HTTP 404 and displayed the D.M.P. interface. This confirms the configured GitHub Pages site at the time of testing; it does not mean that missing pages are recovered.
+
+### Lost archives
+
+The three public files can be expanded with their keyboard-operable **Open File** buttons. Each report contains its file number, incident description, status, and investigation notes:
+
+| File | Report | Status |
+|---|---|---|
+| `DMP-0142` | The Forgotten Letter | Unclaimed |
+| `DMP-0208` | The Broken Connection | Cold trail |
+| `DMP-0316` | The Unknown Room | Unverified |
+
+### Case-file animations and Easter egg
+
+- The case file gently fades into view when a page loads.
+- A valid investigation submission animates the existing red stamp with a brief press.
+- When `404.html` captures a missing pathname, the displayed path receives a short signal-interference effect.
+- Activate the **Case open** stamp three times by clicking it or pressing Enter or Space while it is focused to reveal: “CASE 000 — THE DEPARTMENT HAS BEEN LOOKING FOR ITSELF.” The counter resets on page load.
+
+### Navigation and recovery options
+
+On the custom missing-page view:
+
+- **Return Home** navigates to the site root.
+- **Go Back** uses browser history when available and otherwise falls back to the homepage.
+- **Investigate another URL** clears the current desk results and focuses the address input.
+
+These are navigation and investigation options; the site does not claim that a missing destination has been recovered.
+
+### Accessibility and responsive support
+
+The pages use semantic sections and headings, a skip-to-content link, a programmatically labelled URL field, live status messages, visible keyboard focus, and buttons with expanded-state information for archive reports. The case stamp is a keyboard-operable button, and the revealed Easter-egg message is announced through a polite live region. The stylesheet respects `prefers-reduced-motion` by disabling animations. Case-file typography and paper-text color contrast were adjusted and checked against WCAG AA contrast for the targeted text.
+
+The responsive layout was checked at viewport widths of 320, 375, 390, 768, 1024, and 1440 pixels. Those checks found no horizontal overflow in the tested views.
+
+## Project structure
 
 ```text
 department-of-misplaced-pages/
@@ -36,49 +80,65 @@ department-of-misplaced-pages/
 
 ## Run locally
 
-Open the project folder in VS Code and use the Live Server extension to serve `index.html`.
+### VS Code Live Server
 
-Alternatively, with Python installed, open a terminal in the project folder and run:
+Open the project folder in VS Code, start the Live Server extension from `index.html`, and visit the local address it provides.
+
+### Python HTTP server
+
+With Python installed, run this command from the project folder:
 
 ```sh
 python -m http.server 8000
 ```
 
-Then visit `http://localhost:8000`.
-
-To preview the missing-page experience locally, serve `404.html` with a query override, for example:
+Open <http://localhost:8000/> in a browser. To preview the missing-page interface and provide a sample path, visit:
 
 ```text
 http://localhost:8000/404.html?dmp-path=%2Fletters%2Fforgotten
 ```
 
-The basic Python static server does not route missing requests to `404.html`; use the query override for a visual simulation, or configure a local server's not-found document.
+The basic Python server does not route arbitrary missing requests to `404.html`; this query-parameter example is a local simulation. The actual HTTP 404 behavior described above is configured and verified on the deployed GitHub Pages project site.
 
-## GitHub Pages deployment preparation
+## GitHub Pages
 
-1. Keep `index.html`, `404.html`, and the `css/` and `js/` folders at the published site root.
-2. In both HTML files, set the `dmp-github-pages-repository` meta tag to the exact repository name used for the project site. The current value is `department-of-misplaced-pages`.
-3. In the repository's **Settings → Pages**, publish the intended branch and root folder (or the folder that contains these site files).
-4. After publishing, open a real nonexistent nested path under the project URL. Confirm the page styling/scripts load, the path is captured, and the server responds with HTTP 404.
+The live site is published at <https://pramodsiddapur2-droid.github.io/department-of-misplaced-pages/>.
 
-Expected project-site URL: <https://pramodsiddapur2-droid.github.io/department-of-misplaced-pages/>.
+For a GitHub Pages project site:
 
-The project-site base path is inferred from that configured repository slug on `*.github.io`; custom-domain and user/organization sites use `/` as their base path.
+1. Publish the repository root (where `index.html` and `404.html` are located) in **Settings → Pages**.
+2. Keep the `dmp-github-pages-repository` meta tag in both HTML entry pages set to the exact repository name: `department-of-misplaced-pages`.
+3. After changing Pages settings or site files, test the deployed homepage and a nonexistent nested URL. Confirm the latter returns HTTP 404 and that its styles, scripts, captured path, and investigation work.
 
-## AI disclosure
+The current deployment has been tested with a nested missing route. The base-path bootstrap uses the configured repository slug for a `*.github.io` project site; user/organization sites and custom domains use the root path.
 
-- ChatGPT assisted with implementation planning, debugging, and project documentation.
-- GitHub Copilot assisted with code completion and implementation suggestions.
-
-## Technologies used
+## Technologies
 
 - HTML5
 - CSS3
 - Vanilla JavaScript
-- Google Fonts (Playfair Display, Source Sans 3, and DM Mono; requires an internet connection to load)
 
-## Current limitations
+No frontend framework, backend, database, paid API, or additional runtime dependency is used.
 
-- Investigation and case numbers are client-side demonstrations only: reports are not persisted, and no backend, external lookup, or actual page recovery is implemented.
-- GitHub Pages deployment and its actual HTTP 404 response have not been configured or tested. The nested-route experience requires the repository slug meta tag to match the published project-site repository.
-- The `assets/images/` and `assets/sounds/` folders are reserved and currently empty.
+## External fonts and asset credits
+
+The site loads these typefaces from [Google Fonts](https://fonts.google.com/):
+
+- [Playfair Display](https://fonts.google.com/specimen/Playfair+Display) — serif display headings.
+- [Source Sans 3](https://fonts.google.com/specimen/Source+Sans+3) — interface and body text.
+- [DM Mono](https://fonts.google.com/specimen/DM+Mono) — typewriter-style metadata.
+
+The fonts require an internet connection; local fallback fonts are defined in the stylesheet. The current pages do not load external photos, illustrations, or sounds. The `assets/images/` and `assets/sounds/` folders contain no files at present.
+
+## AI disclosure
+
+- **ChatGPT** assisted with implementation planning, debugging, and project documentation.
+- **GitHub Copilot** assisted with code completion and implementation suggestions.
+
+## Limitations
+
+- Investigation matching is a small, client-side comparison against the three included archive reports. It does not check whether a URL is online or query a search service.
+- Case records are not persisted; refreshing or leaving the page does not retain investigation results.
+- D.M.P. cannot restore or redirect visitors to a missing page unless a real destination is separately available.
+- Local Python's basic static server does not reproduce the host's automatic 404 routing; use the documented query override to preview the interface locally.
+- Google Fonts are externally hosted and may fall back to local fonts if unavailable.

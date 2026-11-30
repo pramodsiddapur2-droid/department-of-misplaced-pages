@@ -62,6 +62,7 @@ if (document.body.dataset.page === "404") {
         if (relativeMissingPath && relativeMissingPath !== "/") {
           document.body.dataset.dmpMissingUrl = missingUrl.href;
           document.body.dataset.dmpMissingPath = displayPath;
+          document.querySelector(".case-file").classList.add("is-signal-interference");
           missingPageNotice.textContent = "This address has not been recovered. The department has opened a local investigation.";
         } else {
           missingPageNotice.textContent = "No missing pathname was provided. Enter a complete http:// or https:// URL below to start an investigation.";
